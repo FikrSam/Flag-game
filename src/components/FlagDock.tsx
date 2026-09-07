@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import type { CountryData } from '../types/game';
 import { FlagImage } from './FlagImage';
 import { IconHelp, IconEye, IconCheck } from './TablerIcons';
+import { triggerHaptic } from '../utils/haptics';
 
 export interface FlagDockProps {
   unplacedCountries: CountryData[];
@@ -73,11 +74,13 @@ export const FlagDock: React.FC<FlagDockProps> = ({
   // Shared Action Handlers
   const handleTriggerNameIt = () => {
     if (!selectedCountry) return;
+    triggerHaptic('tap');
     onNameIt(selectedCountry.id);
   };
 
   const handleTriggerShowMe = () => {
     if (!selectedCountry) return;
+    triggerHaptic('hint');
     onShowMe(selectedCountry.id);
   };
 
@@ -161,6 +164,7 @@ export const FlagDock: React.FC<FlagDockProps> = ({
       }
     } else if (dist < 12 && duration < 400) {
       // Tap selection
+      triggerHaptic('tap');
       onSelectFlag(countryId);
     }
 
@@ -171,9 +175,9 @@ export const FlagDock: React.FC<FlagDockProps> = ({
   const draggingCountry = touchDrag ? unplacedCountries.find(c => c.id === touchDrag.countryId) : null;
 
   return (
-    <div className="flex flex-col h-full bg-[#131313] rounded-lg border border-[#222222] overflow-hidden select-none">
+    <div className="flex flex-col h-full bg-[#131313]/90 backdrop-blur-md rounded-lg border border-[#222222] overflow-hidden select-none">
       {/* Top Header: Title, remaining count, and selection feedback (Order 1 on all screens) */}
-      <div className="px-3 py-2 md:p-3 border-b border-[#1e1e1e] bg-[#161616] flex items-center justify-between shrink-0 order-1">
+      <div className="px-3 py-2 md:p-3 border-b border-[#1e1e1e] bg-[#161616]/90 flex items-center justify-between shrink-0 order-1">
         <div className="flex items-center gap-2">
           <h2 className="font-bold text-xs sm:text-sm text-[#e5e7eb]">
             Flags
@@ -197,12 +201,12 @@ export const FlagDock: React.FC<FlagDockProps> = ({
       </div>
 
       {/* Global Shared Action Controls: Top on desktop (order-2), Bottom on mobile (order-3) */}
-      <div className="p-2 sm:p-2.5 border-t md:border-t-0 md:border-b border-[#1e1e1e] bg-[#141414] flex items-center gap-2 shrink-0 order-3 md:order-2">
+      <div className="p-2 sm:p-2.5 border-t md:border-t-0 md:border-b border-[#1e1e1e] bg-[#141414]/90 flex items-center gap-2 shrink-0 order-3 md:order-2">
         <button
           onClick={handleTriggerNameIt}
           disabled={!selectedCountry}
           title={isCurrentFlagNamed ? `Revealed: ${selectedCountry?.name}` : "Reveal selected country name (Press N)"}
-          className={`flex-1 h-10 px-3 rounded-lg font-semibold text-xs transition-all duration-150 flex items-center justify-center gap-1.5 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed ${
+          className={`flex-1 h-10 px-3 rounded-lg font-semibold text-xs transition-all duration-150 flex items-center justify-center gap-1.5 active:scale-[0.96] active:opacity-75 disabled:opacity-40 disabled:cursor-not-allowed ${
             isCurrentFlagNamed
               ? 'bg-emerald-950/70 border border-emerald-500/50 text-emerald-300'
               : 'bg-[#1e1e1e] hover:bg-[#282828] text-[#e5e7eb] border border-[#2a2a2a]'
@@ -229,7 +233,7 @@ export const FlagDock: React.FC<FlagDockProps> = ({
           onClick={handleTriggerShowMe}
           disabled={!selectedCountry}
           title="Place this flag on the map (0 points, Press S)"
-          className="flex-1 h-10 px-3 rounded-lg font-semibold text-xs bg-[#1e1e1e] hover:bg-[#282828] text-[#e5e7eb] border border-[#2a2a2a] transition-all duration-150 flex items-center justify-center gap-1.5 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex-1 h-10 px-3 rounded-lg font-semibold text-xs bg-[#1e1e1e] hover:bg-[#282828] text-[#e5e7eb] border border-[#2a2a2a] transition-all duration-150 flex items-center justify-center gap-1.5 active:scale-[0.96] active:opacity-75 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <IconEye size={15} strokeWidth={2} className="text-amber-400/80 shrink-0" />
           <span>Show Me</span>
@@ -245,7 +249,8 @@ export const FlagDock: React.FC<FlagDockProps> = ({
         className="flex-1 p-2 md:p-2.5 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto overscroll-contain order-2 md:order-3"
         style={{
           touchAction: 'pan-x',
-          WebkitOverflowScrolling: 'touch'
+          WebkitOverflowScrolling: 'touch',
+          scrollbarWidth: 'none'
         }}
       >
         <div className="flex flex-row md:grid md:grid-cols-2 gap-2 md:gap-2.5 items-center md:items-stretch">
@@ -267,6 +272,7 @@ export const FlagDock: React.FC<FlagDockProps> = ({
                 onTouchMove={handleTouchMove}
                 onTouchEnd={(e) => handleTouchEnd(e, country.id)}
                 onClick={() => {
+                  triggerHaptic('tap');
                   onSelectFlag(country.id);
                 }}
                 onKeyDown={(e) => {
@@ -275,7 +281,7 @@ export const FlagDock: React.FC<FlagDockProps> = ({
                     onSelectFlag(country.id);
                   }
                 }}
-                className={`relative group aspect-[4/3] w-20 min-w-[80px] sm:w-24 sm:min-w-[96px] md:w-auto shrink-0 md:shrink rounded-lg border transition-all duration-150 cursor-pointer overflow-hidden focus:outline-none flex items-center justify-center bg-[#111111] ${
+                className={`relative group aspect-[4/3] w-20 min-w-[80px] sm:w-24 sm:min-w-[96px] md:w-auto shrink-0 md:shrink rounded-lg border transition-all duration-150 cursor-pointer overflow-hidden focus:outline-none flex items-center justify-center bg-[#111111] active:scale-[0.94] ${
                   isSelected
                     ? 'border-[#e5e7eb] ring-2 ring-white/80 shadow-[0_0_12px_rgba(255,255,255,0.06)] scale-[1.03] z-10'
                     : 'border-[#2a2a2a] hover:border-[#444444] opacity-80 hover:opacity-100'

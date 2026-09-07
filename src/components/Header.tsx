@@ -1,6 +1,7 @@
 import React from 'react';
 import { IconArrowLeft, IconRotateClockwise, IconFlame } from './TablerIcons';
 import { Logo } from './Logo';
+import { triggerHaptic } from '../utils/haptics';
 
 interface HeaderProps {
   continentName: string;
@@ -32,14 +33,24 @@ export const Header: React.FC<HeaderProps> = ({
   const percent = Math.round((placedCount / totalCount) * 100) || 0;
 
   return (
-    <header className="w-full bg-[#141414] border-b border-[#222222] px-2.5 sm:px-4 py-1.5 flex flex-col gap-1.5 shrink-0 select-none">
+    <header
+      className="w-full bg-[#141414]/90 backdrop-blur-md border-b border-[#222222]/80 px-2.5 sm:px-4 pb-1.5 flex flex-col gap-1.5 shrink-0 select-none z-20"
+      style={{
+        paddingTop: 'max(0.375rem, env(safe-area-inset-top, 0px))',
+        paddingLeft: 'max(0.625rem, env(safe-area-inset-left, 0px))',
+        paddingRight: 'max(0.625rem, env(safe-area-inset-right, 0px))'
+      }}
+    >
       <div className="flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Navigation & Title */}
         <div className="flex items-center gap-1.5 sm:gap-2.5">
           <button
-            onClick={onBackToContinents}
+            onClick={() => {
+              triggerHaptic('tap');
+              onBackToContinents();
+            }}
             title="Back to continent selection"
-            className="flex items-center gap-1 text-xs text-[#777777] hover:text-[#f8fafc] transition-colors duration-150 py-1 px-1.5 rounded-md hover:bg-[#1e1e1e]"
+            className="flex items-center gap-1 text-xs text-[#777777] hover:text-[#f8fafc] active:opacity-50 active:scale-[0.96] transition-all duration-150 py-1 px-1.5 rounded-md hover:bg-[#1e1e1e]"
           >
             <IconArrowLeft size={15} strokeWidth={2} />
             <span className="hidden sm:inline">Continents</span>
@@ -82,9 +93,12 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Restart */}
           <button
-            onClick={onRestart}
+            onClick={() => {
+              triggerHaptic('tap');
+              onRestart();
+            }}
             title="Restart continent (Press R)"
-            className="p-1.5 text-[#555555] hover:text-[#f8fafc] hover:bg-[#1e1e1e] rounded-md transition-colors duration-150"
+            className="p-1.5 text-[#555555] hover:text-[#f8fafc] hover:bg-[#1e1e1e] active:opacity-50 active:scale-[0.94] rounded-md transition-all duration-150"
           >
             <IconRotateClockwise size={14} strokeWidth={2} />
           </button>

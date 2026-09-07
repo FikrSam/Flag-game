@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import type { CountryData } from '../types/game';
 import { IconZoomIn, IconZoomOut, IconRotateClockwise } from './TablerIcons';
+import { triggerHaptic } from '../utils/haptics';
 
 export interface InteractiveMapProps {
   countries: CountryData[];
@@ -138,14 +139,17 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
 
   // Corner control button handlers (zoom to canvas center)
   const handleZoomIn = () => {
+    triggerHaptic('tap');
     zoomToPoint(mapConfig.width / 2, mapConfig.height / 2, zoom * 1.25);
   };
 
   const handleZoomOut = () => {
+    triggerHaptic('tap');
     zoomToPoint(mapConfig.width / 2, mapConfig.height / 2, zoom / 1.25);
   };
 
   const handleResetZoom = () => {
+    triggerHaptic('tap');
     setTransform({ zoom: 1.0, pan: { x: 0, y: 0 } });
   };
 
@@ -461,27 +465,27 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       aria-label="Continent Map"
     >
       {/* Zoom controls */}
-      <div className="absolute top-3 right-3 z-20 flex flex-col gap-0.5 bg-[#141414]/90 backdrop-blur-md p-1 rounded-lg border border-[#222222] shadow-lg">
+      <div className="absolute top-3 right-3 z-20 flex flex-col gap-0.5 bg-[#141414]/85 backdrop-blur-md p-1 rounded-lg border border-[#262626]/80 shadow-[0_4px_16px_rgba(0,0,0,0.35)]">
         <button
           onClick={handleZoomIn}
           title="Zoom In"
-          className="p-1.5 text-[#555555] hover:text-[#e5e7eb] hover:bg-[#1e1e1e] rounded-md transition-colors duration-150 active:scale-95"
+          className="p-1.5 text-[#555555] hover:text-[#e5e7eb] hover:bg-[#1e1e1e] active:scale-90 active:opacity-60 rounded-md transition-all duration-150"
         >
           <IconZoomIn size={15} strokeWidth={2} />
         </button>
-        <div className="h-px bg-[#1e1e1e] mx-1" />
+        <div className="h-px bg-[#222222] mx-1" />
         <button
           onClick={handleZoomOut}
           title="Zoom Out"
-          className="p-1.5 text-[#555555] hover:text-[#e5e7eb] hover:bg-[#1e1e1e] rounded-md transition-colors duration-150 active:scale-95"
+          className="p-1.5 text-[#555555] hover:text-[#e5e7eb] hover:bg-[#1e1e1e] active:scale-90 active:opacity-60 rounded-md transition-all duration-150"
         >
           <IconZoomOut size={15} strokeWidth={2} />
         </button>
-        <div className="h-px bg-[#1e1e1e] mx-1" />
+        <div className="h-px bg-[#222222] mx-1" />
         <button
           onClick={handleResetZoom}
           title="Reset Zoom"
-          className="p-1.5 text-[#555555] hover:text-[#e5e7eb] hover:bg-[#1e1e1e] rounded-md transition-colors duration-150 active:scale-95"
+          className="p-1.5 text-[#555555] hover:text-[#e5e7eb] hover:bg-[#1e1e1e] active:scale-90 active:opacity-60 rounded-md transition-all duration-150"
         >
           <IconRotateClockwise size={15} strokeWidth={2} />
         </button>

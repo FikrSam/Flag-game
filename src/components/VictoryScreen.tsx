@@ -10,6 +10,7 @@ import {
   IconCheck,
   IconX
 } from './TablerIcons';
+import { triggerHaptic } from '../utils/haptics';
 
 interface VictoryScreenProps {
   continentName?: string;
@@ -35,6 +36,9 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
   onSelectContinent
 }) => {
   useEffect(() => {
+    // Tactile celebration on iOS
+    triggerHaptic('success');
+
     // Subtle celebratory confetti
     confetti({
       particleCount: 50,
@@ -54,14 +58,17 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
   const isUnassisted = totalHints === 0;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-lg flex items-center justify-center p-4 select-none animate-fade-in">
-      <div className="relative bg-[#0f0f0f] border border-[#222222] rounded-lg p-6 sm:p-8 max-w-sm sm:max-w-md w-full shadow-[0_0_60px_rgba(0,0,0,0.5)] text-center flex flex-col items-center">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xl flex items-center justify-center p-4 select-none animate-fade-in">
+      <div className="relative bg-[#0f0f0f]/95 backdrop-blur-2xl border border-[#262626] rounded-lg p-6 sm:p-8 max-w-sm sm:max-w-md w-full shadow-[0_0_60px_rgba(0,0,0,0.6)] text-center flex flex-col items-center">
         
         {/* Top-Right Dismiss Button */}
         <button
-          onClick={onSelectContinent}
+          onClick={() => {
+            triggerHaptic('tap');
+            onSelectContinent();
+          }}
           aria-label="Close victory modal"
-          className="absolute top-3.5 right-3.5 p-1.5 text-[#555555] hover:text-white rounded-md hover:bg-[#1a1a1a] transition-colors duration-150"
+          className="absolute top-3.5 right-3.5 p-1.5 text-[#555555] hover:text-white active:scale-90 active:opacity-60 rounded-md hover:bg-[#1a1a1a] transition-all duration-150"
         >
           <IconX size={15} strokeWidth={2} />
         </button>
@@ -144,16 +151,22 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
         {/* Action Buttons */}
         <div className="flex flex-col gap-2.5 w-full">
           <button
-            onClick={onPlayAgain}
-            className="w-full py-2.5 sm:py-3 px-4 bg-[#f1f1f1] hover:bg-white text-[#101010] font-bold text-xs rounded-lg transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] hover:shadow-[0_1px_12px_rgba(255,255,255,0.08)]"
+            onClick={() => {
+              triggerHaptic('tap');
+              onPlayAgain();
+            }}
+            className="w-full py-2.5 sm:py-3 px-4 bg-[#f1f1f1] hover:bg-white text-[#101010] font-bold text-xs rounded-lg transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.96] active:opacity-85 hover:shadow-[0_1px_12px_rgba(255,255,255,0.08)]"
           >
             <IconRotateClockwise size={15} strokeWidth={2.5} />
             <span>Play Again</span>
           </button>
           
           <button
-            onClick={onSelectContinent}
-            className="w-full py-2 sm:py-2.5 px-4 bg-[#131313] hover:bg-[#1a1a1a] text-[#777777] hover:text-[#e5e7eb] font-medium text-xs rounded-lg border border-[#222222] transition-all duration-150 flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
+            onClick={() => {
+              triggerHaptic('tap');
+              onSelectContinent();
+            }}
+            className="w-full py-2 sm:py-2.5 px-4 bg-[#131313] hover:bg-[#1a1a1a] text-[#777777] hover:text-[#e5e7eb] font-medium text-xs rounded-lg border border-[#222222] transition-all duration-150 flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.96] active:opacity-85"
           >
             <IconArrowLeft size={15} strokeWidth={2} />
             <span>Choose Another Region</span>

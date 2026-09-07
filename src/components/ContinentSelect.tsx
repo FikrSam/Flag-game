@@ -3,6 +3,7 @@ import { CONTINENTS } from '../data/continents';
 import { CONTINENT_SILHOUETTES } from '../data/continentSilhouettes';
 import { Logo } from './Logo';
 import { IconTarget, IconHelp, IconEye } from './TablerIcons';
+import { triggerHaptic } from '../utils/haptics';
 
 interface ContinentSelectProps {
   onSelectContinent: (continentId: string) => void;
@@ -11,6 +12,7 @@ interface ContinentSelectProps {
 
 export const ContinentSelect: React.FC<ContinentSelectProps> = ({ onSelectContinent, loadingContinentId }) => {
   const handleSelect = (continentId: string) => {
+    triggerHaptic('tap');
     onSelectContinent(continentId);
   };
 
@@ -19,7 +21,16 @@ export const ContinentSelect: React.FC<ContinentSelectProps> = ({ onSelectContin
     .reduce((sum, c) => sum + c.countryCount, 0);
 
   return (
-    <div className="h-[100dvh] w-screen max-w-full bg-[#0d0d0d] text-[#f8fafc] flex flex-col items-center justify-start px-4 py-10 sm:py-14 md:py-20 select-none overflow-y-auto">
+    <div
+      className="h-[100dvh] w-screen max-w-full bg-[#0d0d0d] text-[#f8fafc] flex flex-col items-center justify-start px-4 select-none overflow-y-auto"
+      style={{
+        paddingTop: 'max(2.5rem, calc(env(safe-area-inset-top, 0px) + 1.5rem))',
+        paddingBottom: 'max(3rem, calc(env(safe-area-inset-bottom, 0px) + 2rem))',
+        paddingLeft: 'max(1rem, env(safe-area-inset-left, 0px))',
+        paddingRight: 'max(1rem, env(safe-area-inset-right, 0px))',
+        WebkitOverflowScrolling: 'touch'
+      }}
+    >
       <div className="max-w-4xl w-full flex flex-col gap-10 sm:gap-12">
 
         {/* Header */}
@@ -54,7 +65,7 @@ export const ContinentSelect: React.FC<ContinentSelectProps> = ({ onSelectContin
                 style={{ animationDelay: `${index * 60}ms` }}
                 className={`animate-fade-in bg-[#141414] rounded-lg border p-0 flex flex-col justify-between transition-all duration-200 group overflow-hidden ${
                   isPlayable
-                    ? 'border-[#2a2a2a] hover:border-[#555555] hover:bg-[#1a1a1a] cursor-pointer hover:shadow-[0_0_24px_rgba(255,255,255,0.02)]'
+                    ? 'border-[#2a2a2a] hover:border-[#555555] hover:bg-[#1a1a1a] active:scale-[0.98] active:brightness-95 cursor-pointer hover:shadow-[0_0_24px_rgba(255,255,255,0.02)]'
                     : 'border-[#1e1e1e] opacity-45 select-none'
                 }`}
               >
@@ -106,7 +117,7 @@ export const ContinentSelect: React.FC<ContinentSelectProps> = ({ onSelectContin
                         e.stopPropagation();
                         handleSelect(continent.id);
                       }}
-                      className="w-full py-2.5 px-3 rounded-lg text-xs font-bold bg-[#f1f1f1] hover:bg-white text-[#101010] transition-all duration-150 flex items-center justify-center active:scale-[0.98] disabled:opacity-75 disabled:cursor-wait group-hover:shadow-[0_1px_8px_rgba(255,255,255,0.08)]"
+                      className="w-full py-2.5 px-3 rounded-lg text-xs font-bold bg-[#f1f1f1] hover:bg-white text-[#101010] transition-all duration-150 flex items-center justify-center active:scale-[0.96] active:opacity-85 disabled:opacity-75 disabled:cursor-wait group-hover:shadow-[0_1px_8px_rgba(255,255,255,0.08)]"
                     >
                       {loadingContinentId === continent.id ? (
                         <span className="flex items-center gap-1.5 animate-pulse">

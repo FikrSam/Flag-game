@@ -294,7 +294,14 @@ export function App() {
       />
 
       {/* Main Full-Width Arena: Map fills top/left, Flags Carousel + Global Controls at bottom/right */}
-      <main className="flex-1 w-full h-[calc(100dvh-44px)] md:h-[calc(100dvh-50px)] min-h-0 flex flex-col md:flex-row gap-1.5 sm:gap-2 md:gap-3 p-1.5 sm:p-2 md:p-3 overflow-hidden">
+      <main
+        className="flex-1 w-full min-h-0 flex flex-col md:flex-row gap-1.5 sm:gap-2 md:gap-3 p-1.5 sm:p-2 md:p-3 overflow-hidden"
+        style={{
+          paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom, 0px))',
+          paddingLeft: 'max(0.375rem, env(safe-area-inset-left, 0px))',
+          paddingRight: 'max(0.375rem, env(safe-area-inset-right, 0px))'
+        }}
+      >
         {/* Left / Top Side: Map fills available space naturally */}
         <section className="relative flex-1 min-h-[220px] w-full h-full flex flex-col overflow-hidden rounded-lg border border-[#1e1e1e] bg-[#0a0a0a]" aria-label="Map Canvas">
           {/* Wrong country notification banner (vivid rose error feedback) */}
