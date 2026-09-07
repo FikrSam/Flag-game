@@ -10,9 +10,9 @@ export const CONTINENTS: Continent[] = [
   {
     id: 'europe',
     name: 'Europe',
-    countryCount: 44,
+    countryCount: 45,
     status: 'playable',
-    description: '44 countries • Includes 6 microstates'
+    description: '45 countries • Includes 6 microstates & European Russia'
   },
   {
     id: 'africa',
@@ -31,9 +31,9 @@ export const CONTINENTS: Continent[] = [
   {
     id: 'asia',
     name: 'Asia',
-    countryCount: 49,
+    countryCount: 50,
     status: 'playable',
-    description: '49 countries • Silk Road, Steppes & Archipelagos'
+    description: '50 countries • Silk Road, Steppes & Archipelagos'
   },
   {
     id: 'north_america',

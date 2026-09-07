@@ -21,13 +21,24 @@ const projection = d3.geoConicEqualArea()
 
 const pathGenerator = d3.geoPath().projection(projection);
 
-// Surrounding context landmasses (Russia, Egypt, Greece, Bulgaria, Ukraine, Papua New Guinea)
-const CONTEXT_NUMERICS = ['643', '818', '300', '100', '804', '598'];
+// Surrounding context landmasses (Egypt, Greece, Bulgaria, Ukraine, Papua New Guinea)
+const CONTEXT_NUMERICS = ['818', '300', '100', '804', '598'];
 const contextLandFeatures = countriesGeo.filter((f: any) => CONTEXT_NUMERICS.includes(f.id));
 const contextLandPaths = contextLandFeatures.map((f: any) => {
   const d = pathGenerator(f);
   return d;
 }).filter(Boolean);
+
+// Dedicated path generator for Asian Russia (Siberia & Far East) clipped to canvas extent
+const russiaAsiaPathGenerator = d3.geoPath().projection(
+  d3.geoConicEqualArea()
+    .parallels([15, 45])
+    .rotate([-85, 0])
+    .center([0, 24])
+    .scale(430)
+    .translate([width / 2 - 30, height / 2 - 10])
+    .clipExtent([[0, 0], [width, height]])
+);
 
 const CENTROID_OVERRIDES: Record<string, [number, number]> = {
   'AF': [66.0, 33.8],
@@ -38,6 +49,7 @@ const CENTROID_OVERRIDES: Record<string, [number, number]> = {
   'BT': [90.4, 27.5],
   'BN': [114.7, 4.5],
   'KH': [104.9, 12.5],
+  'RU': [92.8, 56.0], // Krasnoyarsk / Central Siberia
   'CN': [103.8, 35.5],
   'CY': [33.2, 35.1],
   'GE': [43.5, 42.0],
@@ -126,6 +138,7 @@ const COUNTRY_DEFINITIONS: CountryDef[] = [
   { numeric: '275', code: 'PS', name: 'Palestine', capital: 'Ramallah', region: 'Middle East', funFact: 'Home to Jericho, widely recognized by archaeologists as one of the oldest continuously inhabited cities in the world.' },
   { numeric: '608', code: 'PH', name: 'Philippines', capital: 'Manila', region: 'Southeast', funFact: 'An archipelago of 7,641 islands; the world\'s leading producer of coconuts and the global texting capital.' },
   { numeric: '634', code: 'QA', name: 'Qatar', capital: 'Doha', region: 'Middle East', funFact: 'Surrounded by the Persian Gulf, Qatar successfully hosted the 2022 FIFA World Cup, the first in the Arab world.' },
+  { numeric: '643', code: 'RU', name: 'Russia', capital: 'Moscow', region: 'North Asia & Siberia', funFact: 'Siberia constitutes roughly 77% of Russia\'s total landmass and contains Lake Baikal, the world\'s deepest freshwater lake.' },
   { numeric: '682', code: 'SA', name: 'Saudi Arabia', capital: 'Riyadh', region: 'Middle East', funFact: 'Contains the Rub\' al Khali (Empty Quarter), the world\'s largest contiguous sand desert, and Islamic holy cities Mecca and Medina.' },
   { numeric: '702', code: 'SG', name: 'Singapore', capital: 'Singapore', region: 'Southeast', isMicrostate: true, funFact: 'A global garden city-state with one of the world\'s busiest seaports and highest life expectancies.' },
   { numeric: '410', code: 'KR', name: 'South Korea', capital: 'Seoul', region: 'East', funFact: 'Global powerhouse of culture, robotics, high-speed rail, semiconductor fabrication, and internet connectivity.' },
@@ -151,7 +164,19 @@ for (const cDef of COUNTRY_DEFINITIONS) {
   let centroid: [number, number] = [0, 0];
   let bbox = { x: 0, y: 0, width: 100, height: 100 };
 
-  if (geoFeature && geoFeature.geometry) {
+  if (cDef.code === 'RU' && geoFeature) {
+    pathD = russiaAsiaPathGenerator(geoFeature) || '';
+    const bounds = russiaAsiaPathGenerator.bounds(geoFeature);
+    if (bounds) {
+      const [[x0, y0], [x1, y1]] = bounds;
+      bbox = {
+        x: Math.round(x0),
+        y: Math.max(0, Math.round(y0)),
+        width: Math.max(1, Math.round(x1 - x0)),
+        height: Math.max(1, Math.round(y1 - y0))
+      };
+    }
+  } else if (geoFeature && geoFeature.geometry) {
     pathD = pathGenerator(geoFeature) || '';
     const bounds = pathGenerator.bounds(geoFeature);
     if (bounds) {
@@ -229,4 +254,4 @@ export const ASIA_COUNTRIES: CountryData[] = ${JSON.stringify(resultCountries, n
 `;
 
 fs.writeFileSync(path.resolve('src/data/asiaData.ts'), fileContent, 'utf8');
-console.log(`Successfully generated src/data/asiaData.ts with all 49 Asian countries.`);
+console.log(`Successfully generated src/data/asiaData.ts with all ${resultCountries.length} Asian countries.`);

@@ -88,7 +88,8 @@ const CENTROID_OVERRIDES: Record<string, [number, number]> = {
   'SE': [15.0, 61.5],
   'FI': [26.0, 63.5],
   'PT': [-8.2, 39.6],
-  'TR': [33.0, 39.0]
+  'TR': [33.0, 39.0],
+  'RU': [37.6, 55.7]
 };
 
 interface CountryDef {
@@ -135,6 +136,7 @@ const COUNTRY_DEFINITIONS: CountryDef[] = [
   { numeric: '616', code: 'PL', name: 'Poland', capital: 'Warsaw', region: 'Eastern', funFact: 'Wieliczka Salt Mine near Krakow features full underground chapels and statues.' },
   { numeric: '620', code: 'PT', name: 'Portugal', capital: 'Lisbon', region: 'Southern', funFact: 'Portugal is Europe\'s oldest nation-state with identical borders since 1297.' },
   { numeric: '642', code: 'RO', name: 'Romania', capital: 'Bucharest', region: 'Eastern', funFact: 'Romania is home to Europe\'s largest population of brown bears and legendary Bran Castle.' },
+  { numeric: '643', code: 'RU', name: 'Russia', capital: 'Moscow', region: 'Eastern', funFact: 'Spans 11 time zones; European Russia contains Moscow, St. Petersburg, and over 75% of the nation\'s population.' },
   { numeric: '674', code: 'SM', name: 'San Marino', capital: 'San Marino', region: 'Microstate', funFact: 'Founded in 301 AD atop Mount Titano, San Marino is the oldest constitutional republic.' },
   { numeric: '688', code: 'RS', name: 'Serbia', capital: 'Belgrade', region: 'Southern', funFact: 'Serbia was the birthplace of 18 Roman emperors and world-changing inventor Nikola Tesla.' },
   { numeric: '703', code: 'SK', name: 'Slovakia', capital: 'Bratislava', region: 'Eastern', funFact: 'Slovakia has the highest density of medieval castles and châteaux per capita.' },
@@ -147,8 +149,8 @@ const COUNTRY_DEFINITIONS: CountryDef[] = [
   { numeric: '336', code: 'VA', name: 'Vatican City', capital: 'Vatican City', region: 'Microstate', funFact: 'The smallest independent state on Earth, home to St. Peter\'s Basilica and the Sistine Chapel.' }
 ];
 
-// Extract background landmasses from Natural Earth
-const CONTEXT_NUMERICS = ['792', '643', '504', '012', '788', '818', '760', '368', '364', '268', '051', '031', '398'];
+// Extract background landmasses from Natural Earth (excluding Russia which is now playable)
+const CONTEXT_NUMERICS = ['792', '504', '012', '788', '818', '760', '368', '364', '268', '051', '031', '398'];
 
 const contextLandFeatures = countriesGeo.filter((f: any) => CONTEXT_NUMERICS.includes(f.id));
 const contextLandPaths = contextLandFeatures.map((f: any) => {
@@ -156,6 +158,17 @@ const contextLandPaths = contextLandFeatures.map((f: any) => {
   const d = pathGenerator(filtered);
   return d;
 }).filter(Boolean);
+
+// Dedicated path generator for European Russia clipped to canvas extent
+const russiaEuropePathGenerator = d3.geoPath().projection(
+  d3.geoConicEqualArea()
+    .center([13, 53])
+    .rotate([-13, 0])
+    .parallels([35, 65])
+    .scale(1050)
+    .translate([width / 2 + 20, height / 2 + 30])
+    .clipExtent([[0, 0], [width, height]])
+);
 
 const resultCountries: any[] = [];
 
@@ -165,7 +178,19 @@ for (const cDef of COUNTRY_DEFINITIONS) {
   let centroid: [number, number] = [0, 0];
   let bbox = { x: 0, y: 0, width: 100, height: 100 };
 
-  if (geoFeature) {
+  if (cDef.code === 'RU' && geoFeature) {
+    pathD = russiaEuropePathGenerator(geoFeature) || '';
+    const bounds = russiaEuropePathGenerator.bounds(geoFeature);
+    if (bounds) {
+      const [[x0, y0], [x1, y1]] = bounds;
+      bbox = {
+        x: Math.round(x0),
+        y: Math.max(0, Math.round(y0)),
+        width: Math.max(1, Math.round(x1 - x0)),
+        height: Math.max(1, Math.round(y1 - y0))
+      };
+    }
+  } else if (geoFeature) {
     const filteredGeo = { ...geoFeature, geometry: filterEuropeanGeometry(geoFeature.geometry, cDef.code) };
     if (filteredGeo.geometry) {
       pathD = pathGenerator(filteredGeo) || '';

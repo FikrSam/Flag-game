@@ -22,8 +22,9 @@ describe('Flaggle Basic Geography Game', () => {
   });
 
   describe('1. Natural Earth Geospatial Data', () => {
-    it('has all 44 European countries with valid vector paths, centroids, and bboxes', () => {
-      expect(EUROPE_COUNTRIES.length).toBe(44);
+    it('has all 45 European countries with valid vector paths, centroids, and bboxes', () => {
+      expect(EUROPE_COUNTRIES.length).toBe(45);
+      expect(EUROPE_COUNTRIES.some(c => c.id === 'RU' && c.name === 'Russia')).toBe(true);
 
       EUROPE_COUNTRIES.forEach((country) => {
         expect(country.id).toBeDefined();
@@ -64,8 +65,9 @@ describe('Flaggle Basic Geography Game', () => {
       });
     });
 
-    it('has all 49 Asian countries with valid vector paths, centroids, and bboxes', () => {
-      expect(ASIA_COUNTRIES.length).toBe(49);
+    it('has all 50 Asian countries with valid vector paths, centroids, and bboxes', () => {
+      expect(ASIA_COUNTRIES.length).toBe(50);
+      expect(ASIA_COUNTRIES.some(c => c.id === 'RU' && c.name === 'Russia')).toBe(true);
 
       ASIA_COUNTRIES.forEach((country) => {
         expect(country.id).toBeDefined();
@@ -183,7 +185,7 @@ describe('Flaggle Basic Geography Game', () => {
 
       await waitFor(() => {
         expect(screen.getByText(/Asia/i)).toBeInTheDocument();
-        expect(screen.getAllByText(/49/i).length).toBeGreaterThan(0);
+        expect(screen.getAllByText(/50/i).length).toBeGreaterThan(0);
       });
     });
 

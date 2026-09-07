@@ -19,7 +19,7 @@ export const ContinentSelect: React.FC<ContinentSelectProps> = ({ onSelectContin
     .reduce((sum, c) => sum + c.countryCount, 0);
 
   return (
-    <div className="min-h-[100dvh] w-screen max-w-full bg-[#0d0d0d] text-[#f8fafc] flex flex-col items-center justify-start px-4 py-10 sm:py-14 md:py-20 select-none overflow-y-auto">
+    <div className="h-[100dvh] w-screen max-w-full bg-[#0d0d0d] text-[#f8fafc] flex flex-col items-center justify-start px-4 py-10 sm:py-14 md:py-20 select-none overflow-y-auto">
       <div className="max-w-4xl w-full flex flex-col gap-10 sm:gap-12">
 
         {/* Header */}

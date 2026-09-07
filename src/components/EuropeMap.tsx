@@ -206,7 +206,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   };
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (isPointerDown && dragStartRef.current) {
+    const dragStart = dragStartRef.current;
+    if (isPointerDown && dragStart) {
       const dx = e.clientX - pointerDownPos.x;
       const dy = e.clientY - pointerDownPos.y;
       if (!isDragging && Math.hypot(dx, dy) > 4) {
@@ -214,16 +215,14 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       }
       if (isDragging || Math.hypot(dx, dy) > 4) {
         const screenScale = getScreenScale();
-        const deltaSvgX = (e.clientX - dragStartRef.current.clientX) / screenScale;
-        const deltaSvgY = (e.clientY - dragStartRef.current.clientY) / screenScale;
+        const deltaSvgX = (e.clientX - dragStart.clientX) / screenScale;
+        const deltaSvgY = (e.clientY - dragStart.clientY) / screenScale;
+        const targetPanX = dragStart.panX + deltaSvgX;
+        const targetPanY = dragStart.panY + deltaSvgY;
 
         setTransform(prev => ({
           ...prev,
-          pan: clampPan(
-            dragStartRef.current!.panX + deltaSvgX,
-            dragStartRef.current!.panY + deltaSvgY,
-            prev.zoom
-          )
+          pan: clampPan(targetPanX, targetPanY, prev.zoom)
         }));
       }
     }
@@ -282,7 +281,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    if (e.touches.length === 1 && !touchStateRef.current.isPinching && dragStartRef.current) {
+    const dragStart = dragStartRef.current;
+    if (e.touches.length === 1 && !touchStateRef.current.isPinching && dragStart) {
       const t = e.touches[0];
       const dx = t.clientX - pointerDownPos.x;
       const dy = t.clientY - pointerDownPos.y;
@@ -291,16 +291,14 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       }
       if (isDragging || Math.hypot(dx, dy) > 5) {
         const screenScale = getScreenScale();
-        const deltaSvgX = (t.clientX - dragStartRef.current.clientX) / screenScale;
-        const deltaSvgY = (t.clientY - dragStartRef.current.clientY) / screenScale;
+        const deltaSvgX = (t.clientX - dragStart.clientX) / screenScale;
+        const deltaSvgY = (t.clientY - dragStart.clientY) / screenScale;
+        const targetPanX = dragStart.panX + deltaSvgX;
+        const targetPanY = dragStart.panY + deltaSvgY;
 
         setTransform(prev => ({
           ...prev,
-          pan: clampPan(
-            dragStartRef.current!.panX + deltaSvgX,
-            dragStartRef.current!.panY + deltaSvgY,
-            prev.zoom
-          )
+          pan: clampPan(targetPanX, targetPanY, prev.zoom)
         }));
       }
     } else if (e.touches.length === 2 && touchStateRef.current.isPinching) {

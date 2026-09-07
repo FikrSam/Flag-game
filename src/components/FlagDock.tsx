@@ -37,12 +37,35 @@ export const FlagDock: React.FC<FlagDockProps> = ({
   const selectedCountry = unplacedCountries.find(c => c.id === selectedFlagId) || unplacedCountries[0];
   const isCurrentFlagNamed = selectedCountry ? namedCountryIds.has(selectedCountry.id) : false;
 
-  // Auto-scroll selected flag card into view
+  // Auto-scroll selected flag card into view inside dock container only (avoids window/document scroll offset on mobile)
   useEffect(() => {
     if (selectedFlagId && scrollContainerRef.current) {
-      const activeCard = scrollContainerRef.current.querySelector(`[data-country-id="${selectedFlagId}"]`);
-      if (activeCard && typeof activeCard.scrollIntoView === 'function') {
-        activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      const container = scrollContainerRef.current;
+      const activeCard = container.querySelector<HTMLElement>(`[data-country-id="${selectedFlagId}"]`);
+      if (activeCard) {
+        const cardLeft = activeCard.offsetLeft;
+        const cardWidth = activeCard.offsetWidth;
+        const containerWidth = container.clientWidth;
+        const targetScrollLeft = cardLeft - (containerWidth / 2) + (cardWidth / 2);
+
+        const cardTop = activeCard.offsetTop;
+        const cardHeight = activeCard.offsetHeight;
+        const containerHeight = container.clientHeight;
+        const targetScrollTop = cardTop - (containerHeight / 2) + (cardHeight / 2);
+
+        const safeLeft = Math.max(0, targetScrollLeft);
+        const safeTop = Math.max(0, targetScrollTop);
+
+        if (typeof container.scrollTo === 'function') {
+          container.scrollTo({
+            left: safeLeft,
+            top: safeTop,
+            behavior: 'smooth'
+          });
+        } else {
+          container.scrollLeft = safeLeft;
+          container.scrollTop = safeTop;
+        }
       }
     }
   }, [selectedFlagId]);
