@@ -2,6 +2,11 @@
 
 An interactive, responsive, and minimalist web-based flag-matching geography game.
 
+try at:
+```
+https://flag-game-beta.vercel.app
+```
+
 ---
 
 ## 🎮 Features & Gameplay
